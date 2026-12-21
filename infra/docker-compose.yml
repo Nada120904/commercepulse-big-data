@@ -1,0 +1,255 @@
+
+name: commercepulse
+
+# ============================================
+# COMMON HADOOP CONFIGURATION
+# ============================================
+
+x-hadoop-common: &hadoop-common
+  image: ghcr.io/apache/hadoop:3.4.2-lean
+  user: root
+  entrypoint: ["/bin/bash", "-ec"]
+  networks:
+    - bigdata
+
+# ============================================
+# SERVICES
+# ============================================
+
+services:
+
+  # ------------------------------------------
+  # HDFS NAMENODE
+  # ------------------------------------------
+
+  namenode:
+    <<: *hadoop-common
+    hostname: namenode
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - namenode_data:/data
+    command:
+      - |
+        mkdir -p /data/namenode
+        chown -R hadoop:users /data
+        if [ ! -f /data/namenode/current/VERSION ]; then
+          su -s /bin/bash hadoop -c \
+            '/opt/hadoop/bin/hdfs namenode -format -nonInteractive'
+        fi
+        exec su -s /bin/bash hadoop -c \
+          'exec /opt/hadoop/bin/hdfs namenode'
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          /opt/hadoop/bin/hdfs dfsadmin -safemode get
+          2>/dev/null | grep -q 'Safe mode'
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+  # ------------------------------------------
+  # HDFS DATANODE 1
+  # ------------------------------------------
+
+  datanode1:
+    <<: *hadoop-common
+    hostname: datanode1
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode1_data:/data
+    command:
+      - |
+        mkdir -p /data/datanode
+        chown -R hadoop:users /data
+        exec su -s /bin/bash hadoop -c \
+          'exec /opt/hadoop/bin/hdfs datanode'
+
+  # ------------------------------------------
+  # HDFS DATANODE 2
+  # ------------------------------------------
+
+  datanode2:
+    <<: *hadoop-common
+    hostname: datanode2
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - ./hadoop/config/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - datanode2_data:/data
+    command:
+      - |
+        mkdir -p /data/datanode
+        chown -R hadoop:users /data
+        exec su -s /bin/bash hadoop -c \
+          'exec /opt/hadoop/bin/hdfs datanode'
+
+  # ------------------------------------------
+  # SPARK MASTER
+  # ------------------------------------------
+
+  spark-master:
+    image: apache/spark:3.5.9-scala2.12-java17-python3-ubuntu
+    user: spark
+    hostname: spark-master
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command:
+      - org.apache.spark.deploy.master.Master
+      - --host
+      - spark-master
+      - --port
+      - "7077"
+      - --webui-port
+      - "8080"
+    ports:
+      - "127.0.0.1:18080:8080"
+    networks:
+      - bigdata
+    volumes:
+      - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./hadoop/config/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SPARK_CONF_DIR: /opt/spark/conf
+
+  # ------------------------------------------
+  # SPARK WORKER 1
+  # ------------------------------------------
+
+  spark-worker1:
+    image: apache/spark:3.5.9-scala2.12-java17-python3-ubuntu
+    user: spark
+    hostname: spark-worker1
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command:
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --cores
+      - "1"
+      - --memory
+      - "1g"
+      - --webui-port
+      - "8081"
+    depends_on:
+      - spark-master
+    networks:
+      - bigdata
+    volumes:
+      - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./hadoop/config/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SPARK_CONF_DIR: /opt/spark/conf
+
+  # ------------------------------------------
+  # SPARK WORKER 2
+  # ------------------------------------------
+
+  spark-worker2:
+    image: apache/spark:3.5.9-scala2.12-java17-python3-ubuntu
+    user: spark
+    hostname: spark-worker2
+    entrypoint: ["/opt/spark/bin/spark-class"]
+    command:
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+      - --cores
+      - "1"
+      - --memory
+      - "1g"
+      - --webui-port
+      - "8081"
+    depends_on:
+      - spark-master
+    networks:
+      - bigdata
+    volumes:
+      - ./spark/config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./hadoop/config/core-site.xml:/opt/hadoop-conf/core-site.xml:ro
+      - ./hadoop/config/hdfs-site.xml:/opt/hadoop-conf/hdfs-site.xml:ro
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      SPARK_CONF_DIR: /opt/spark/conf
+  # ------------------------------------------
+  # KAFKA — KRaft (broker + controller)
+  # ------------------------------------------
+
+  kafka:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    ports:
+      - "127.0.0.1:9092:29092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    networks:
+      - bigdata
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+
+  python-ingestion:
+    profiles: ["ingestion"]
+    build:
+      context: ..
+      dockerfile: ingestion/Dockerfile
+    networks:
+      - bigdata
+    depends_on:
+      kafka:
+        condition: service_healthy
+    command: ["python", "ingestion/olist_producer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DATA_PATH: /app/data/raw
+      REPLAY_SPEED: "98159.506993"
+      MAX_DELAY_SECONDS: "1"
+
+# ============================================
+# NETWORK
+# ============================================
+
+networks:
+  bigdata:
+    driver: bridge
+
+# ============================================
+# PERSISTENT VOLUMES
+# ============================================
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  kafka_data:

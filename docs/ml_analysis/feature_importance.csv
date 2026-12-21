@@ -1,0 +1,16 @@
+﻿,feature,importance
+0,promised_days,0.4957
+1,distance_km,0.2608
+2,same_state,0.2586
+3,customer_state=RJ,0.2438
+4,freight_total,0.2137
+5,seller_state=SP,0.2024
+6,n_sellers,0.1329
+7,customer_state=SP,0.1227
+8,customer_state=MG,0.1145
+9,n_items,0.1129
+10,customer_state=PR,0.0858
+11,seller_state=RS,0.0648
+12,seller_state=RJ,0.0605
+13,customer_state=BA,0.0592
+14,customer_state=AL,0.0569

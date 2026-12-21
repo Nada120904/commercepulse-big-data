@@ -1,0 +1,469 @@
+{
+  "version": "v1",
+  "created_at": "2026-11-28T10:23:28.877940+00:00",
+  "spark_version": "3.5.9",
+  "technique": "logistic_regression",
+  "params": {
+    "regParam": 0.01,
+    "elasticNetParam": 0.5
+  },
+  "threshold": 0.6,
+  "refit_on_train_and_validation": true,
+  "split": {
+    "train_from": "2017-01-01",
+    "valid_from": "2018-02-01",
+    "test_from": "2018-05-01",
+    "test_until": null
+  },
+  "counts": {
+    "train": {
+      "rows": 50495,
+      "late": 2856,
+      "late_rate": 0.0566,
+      "from": "2017-01-05 11:56:06",
+      "to": "2018-01-31 23:58:22"
+    },
+    "validation": {
+      "rows": 20356,
+      "late": 2560,
+      "late_rate": 0.1258,
+      "from": "2018-02-01 00:24:55",
+      "to": "2018-04-30 23:47:26"
+    },
+    "test": {
+      "rows": 25352,
+      "late": 1115,
+      "late_rate": 0.044,
+      "from": "2018-05-01 00:02:11",
+      "to": "2018-08-29 15:00:37"
+    }
+  },
+  "class_weights": {
+    "late": 8.84,
+    "on_time": 0.53
+  },
+  "features": {
+    "numeric": [
+      "price_total__n",
+      "freight_total__n",
+      "weight_total_g__n",
+      "volume_total_cm3__n",
+      "n_items__n",
+      "n_sellers__n",
+      "installments__n",
+      "distance_km__n",
+      "purchase_hour__n",
+      "purchase_dow__n",
+      "promised_days__n",
+      "freight_ratio__n",
+      "same_state__n",
+      "is_weekend__n"
+    ],
+    "categorical": [
+      "customer_state",
+      "seller_state",
+      "product_category",
+      "payment_type"
+    ],
+    "excluded": [
+      "order_id",
+      "seller_id"
+    ]
+  },
+  "comparison": [
+    {
+      "technique": "logistic_regression",
+      "auc_roc": 0.7054,
+      "auc_pr": 0.2669,
+      "seconds": 40,
+      "best_f1": 0.3543
+    },
+    {
+      "technique": "random_forest",
+      "auc_roc": 0.7053,
+      "auc_pr": 0.2667,
+      "seconds": 26,
+      "best_f1": 0.337
+    },
+    {
+      "technique": "gbt",
+      "auc_roc": 0.7,
+      "auc_pr": 0.2655,
+      "seconds": 54,
+      "best_f1": 0.3482
+    }
+  ],
+  "tuning": [
+    {
+      "params": {
+        "regParam": 0.0,
+        "elasticNetParam": 0.0
+      },
+      "auc_roc": 0.7059,
+      "auc_pr": 0.2683,
+      "seconds": 12
+    },
+    {
+      "params": {
+        "regParam": 0.0,
+        "elasticNetParam": 0.5
+      },
+      "auc_roc": 0.7059,
+      "auc_pr": 0.2683,
+      "seconds": 12
+    },
+    {
+      "params": {
+        "regParam": 0.01,
+        "elasticNetParam": 0.0
+      },
+      "auc_roc": 0.7054,
+      "auc_pr": 0.2669,
+      "seconds": 11
+    },
+    {
+      "params": {
+        "regParam": 0.01,
+        "elasticNetParam": 0.5
+      },
+      "auc_roc": 0.7182,
+      "auc_pr": 0.2845,
+      "seconds": 11
+    },
+    {
+      "params": {
+        "regParam": 0.1,
+        "elasticNetParam": 0.0
+      },
+      "auc_roc": 0.703,
+      "auc_pr": 0.2581,
+      "seconds": 9
+    },
+    {
+      "params": {
+        "regParam": 0.1,
+        "elasticNetParam": 0.5
+      },
+      "auc_roc": 0.682,
+      "auc_pr": 0.2166,
+      "seconds": 8
+    }
+  ],
+  "validation": {
+    "tp": 1104,
+    "fp": 2393,
+    "fn": 1456,
+    "tn": 15403,
+    "precision": 0.3157,
+    "recall": 0.4313,
+    "f1": 0.3645,
+    "accuracy": 0.8109
+  },
+  "test": {
+    "auc_roc": 0.6817,
+    "auc_pr": 0.084,
+    "tp": 441,
+    "fp": 5348,
+    "fn": 674,
+    "tn": 18889,
+    "precision": 0.0762,
+    "recall": 0.3955,
+    "f1": 0.1278,
+    "accuracy": 0.7625
+  },
+  "test_by_threshold": {
+    "0.05": {
+      "tp": 1115,
+      "fp": 24219,
+      "fn": 0,
+      "tn": 18,
+      "precision": 0.044,
+      "recall": 1.0,
+      "f1": 0.0843,
+      "accuracy": 0.0447
+    },
+    "0.1": {
+      "tp": 1115,
+      "fp": 24130,
+      "fn": 0,
+      "tn": 107,
+      "precision": 0.0442,
+      "recall": 1.0,
+      "f1": 0.0846,
+      "accuracy": 0.0482
+    },
+    "0.15": {
+      "tp": 1114,
+      "fp": 23841,
+      "fn": 1,
+      "tn": 396,
+      "precision": 0.0446,
+      "recall": 0.9991,
+      "f1": 0.0855,
+      "accuracy": 0.0596
+    },
+    "0.2": {
+      "tp": 1112,
+      "fp": 23216,
+      "fn": 3,
+      "tn": 1021,
+      "precision": 0.0457,
+      "recall": 0.9973,
+      "f1": 0.0874,
+      "accuracy": 0.0841
+    },
+    "0.25": {
+      "tp": 1109,
+      "fp": 22182,
+      "fn": 6,
+      "tn": 2055,
+      "precision": 0.0476,
+      "recall": 0.9946,
+      "f1": 0.0909,
+      "accuracy": 0.1248
+    },
+    "0.3": {
+      "tp": 1095,
+      "fp": 20845,
+      "fn": 20,
+      "tn": 3392,
+      "precision": 0.0499,
+      "recall": 0.9821,
+      "f1": 0.095,
+      "accuracy": 0.177
+    },
+    "0.35": {
+      "tp": 1066,
+      "fp": 18922,
+      "fn": 49,
+      "tn": 5315,
+      "precision": 0.0533,
+      "recall": 0.9561,
+      "f1": 0.101,
+      "accuracy": 0.2517
+    },
+    "0.4": {
+      "tp": 1016,
+      "fp": 16396,
+      "fn": 99,
+      "tn": 7841,
+      "precision": 0.0584,
+      "recall": 0.9112,
+      "f1": 0.1097,
+      "accuracy": 0.3494
+    },
+    "0.45": {
+      "tp": 923,
+      "fp": 13391,
+      "fn": 192,
+      "tn": 10846,
+      "precision": 0.0645,
+      "recall": 0.8278,
+      "f1": 0.1196,
+      "accuracy": 0.4642
+    },
+    "0.5": {
+      "tp": 767,
+      "fp": 10180,
+      "fn": 348,
+      "tn": 14057,
+      "precision": 0.0701,
+      "recall": 0.6879,
+      "f1": 0.1272,
+      "accuracy": 0.5847
+    },
+    "0.55": {
+      "tp": 574,
+      "fp": 7405,
+      "fn": 541,
+      "tn": 16832,
+      "precision": 0.0719,
+      "recall": 0.5148,
+      "f1": 0.1262,
+      "accuracy": 0.6866
+    },
+    "0.6": {
+      "tp": 441,
+      "fp": 5348,
+      "fn": 674,
+      "tn": 18889,
+      "precision": 0.0762,
+      "recall": 0.3955,
+      "f1": 0.1278,
+      "accuracy": 0.7625
+    },
+    "0.65": {
+      "tp": 354,
+      "fp": 3717,
+      "fn": 761,
+      "tn": 20520,
+      "precision": 0.087,
+      "recall": 0.3175,
+      "f1": 0.1365,
+      "accuracy": 0.8234
+    },
+    "0.7": {
+      "tp": 261,
+      "fp": 2415,
+      "fn": 854,
+      "tn": 21822,
+      "precision": 0.0975,
+      "recall": 0.2341,
+      "f1": 0.1377,
+      "accuracy": 0.8711
+    },
+    "0.75": {
+      "tp": 159,
+      "fp": 1281,
+      "fn": 956,
+      "tn": 22956,
+      "precision": 0.1104,
+      "recall": 0.1426,
+      "f1": 0.1245,
+      "accuracy": 0.9118
+    },
+    "0.8": {
+      "tp": 69,
+      "fp": 475,
+      "fn": 1046,
+      "tn": 23762,
+      "precision": 0.1268,
+      "recall": 0.0619,
+      "f1": 0.0832,
+      "accuracy": 0.94
+    },
+    "0.85": {
+      "tp": 22,
+      "fp": 131,
+      "fn": 1093,
+      "tn": 24106,
+      "precision": 0.1438,
+      "recall": 0.0197,
+      "f1": 0.0347,
+      "accuracy": 0.9517
+    },
+    "0.9": {
+      "tp": 6,
+      "fp": 10,
+      "fn": 1109,
+      "tn": 24227,
+      "precision": 0.375,
+      "recall": 0.0054,
+      "f1": 0.0106,
+      "accuracy": 0.9559
+    },
+    "0.95": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1114,
+      "tn": 24237,
+      "precision": 1.0,
+      "recall": 0.0009,
+      "f1": 0.0018,
+      "accuracy": 0.9561
+    }
+  },
+  "baselines": {
+    "toujours_a_l_heure": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 1115,
+      "tn": 24237,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 0.956
+    },
+    "regle_distance_>=1000km": {
+      "tp": 223,
+      "fp": 3559,
+      "fn": 892,
+      "tn": 20678,
+      "precision": 0.059,
+      "recall": 0.2,
+      "f1": 0.0911,
+      "accuracy": 0.8244
+    }
+  },
+  "top_features": [
+    {
+      "feature": "promised_days",
+      "importance": 0.4957
+    },
+    {
+      "feature": "distance_km",
+      "importance": 0.2608
+    },
+    {
+      "feature": "same_state",
+      "importance": 0.2586
+    },
+    {
+      "feature": "customer_state=RJ",
+      "importance": 0.2438
+    },
+    {
+      "feature": "freight_total",
+      "importance": 0.2137
+    },
+    {
+      "feature": "seller_state=SP",
+      "importance": 0.2024
+    },
+    {
+      "feature": "n_sellers",
+      "importance": 0.1329
+    },
+    {
+      "feature": "customer_state=SP",
+      "importance": 0.1227
+    },
+    {
+      "feature": "customer_state=MG",
+      "importance": 0.1145
+    },
+    {
+      "feature": "n_items",
+      "importance": 0.1129
+    },
+    {
+      "feature": "customer_state=PR",
+      "importance": 0.0858
+    },
+    {
+      "feature": "seller_state=RS",
+      "importance": 0.0648
+    },
+    {
+      "feature": "seller_state=RJ",
+      "importance": 0.0605
+    },
+    {
+      "feature": "customer_state=BA",
+      "importance": 0.0592
+    },
+    {
+      "feature": "customer_state=AL",
+      "importance": 0.0569
+    }
+  ],
+  "input_columns": [
+    "order_id",
+    "seller_id",
+    "customer_state",
+    "seller_state",
+    "product_category",
+    "payment_type",
+    "n_items",
+    "n_sellers",
+    "price_total",
+    "freight_total",
+    "weight_total_g",
+    "volume_total_cm3",
+    "installments",
+    "distance_km",
+    "purchase_hour",
+    "purchase_dow",
+    "promised_days"
+  ]
+}

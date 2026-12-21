@@ -1,0 +1,19 @@
+# Environment and Python
+.env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Generated data
+*.parquet
+data/processed/
+
+# Local model extraction
+artifacts/models/extracted/
+artifacts/models/extractedtar/
+
+# Local backup files
+*.backup
+
+# Raw Olist dataset - download separately
+data/raw/olist/
